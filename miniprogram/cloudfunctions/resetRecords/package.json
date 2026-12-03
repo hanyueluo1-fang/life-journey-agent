@@ -1,0 +1,9 @@
+{
+  "name": "yima-reset-records",
+  "version": "1.0.0",
+  "description": "硬删当前用户的 records + settings",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

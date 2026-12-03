@@ -1,0 +1,12 @@
+[Unit]
+Description=Life Agent weekly article sync
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# 实际服务器只有 ubuntu 账号；换到按 deploy/readme.md 建的 /opt 环境时改回 lifeagent
+User=ubuntu
+WorkingDirectory=/home/ubuntu/life-agent
+EnvironmentFile=/home/ubuntu/life-agent/.env
+ExecStart=/home/ubuntu/life-agent/deploy/sync-articles.sh

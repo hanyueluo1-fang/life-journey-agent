@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+<rect width="980" height="430" fill="#ffffff"/>
+<text x="60" y="32" font-size="20" fill="#1f2328">稳定性通过率（有效单元 16，repeat 3）</text>
+<line x1="60" y1="340.0" x2="950" y2="340.0" stroke="#e6e8eb"/>
+<text x="52" y="344.0" font-size="12" fill="#6b7280" text-anchor="end">0%</text>
+<line x1="60" y1="284.0" x2="950" y2="284.0" stroke="#e6e8eb"/>
+<text x="52" y="288.0" font-size="12" fill="#6b7280" text-anchor="end">20%</text>
+<line x1="60" y1="228.0" x2="950" y2="228.0" stroke="#e6e8eb"/>
+<text x="52" y="232.0" font-size="12" fill="#6b7280" text-anchor="end">40%</text>
+<line x1="60" y1="172.0" x2="950" y2="172.0" stroke="#e6e8eb"/>
+<text x="52" y="176.0" font-size="12" fill="#6b7280" text-anchor="end">60%</text>
+<line x1="60" y1="116.0" x2="950" y2="116.0" stroke="#e6e8eb"/>
+<text x="52" y="120.0" font-size="12" fill="#6b7280" text-anchor="end">80%</text>
+<line x1="60" y1="60.0" x2="950" y2="60.0" stroke="#e6e8eb"/>
+<text x="52" y="64.0" font-size="12" fill="#6b7280" text-anchor="end">100%</text>
+<rect x="92.0" y="95.0" width="57.0" height="245.0" rx="3" fill="#9aa5b1"/>
+<text x="120.5" y="89.0" font-size="11" fill="#374151" text-anchor="middle">87.5%</text>
+<rect x="155.0" y="60.0" width="57.0" height="280.0" rx="3" fill="#2f6fed"/>
+<text x="183.5" y="54.0" font-size="11" fill="#374151" text-anchor="middle">100%</text>
+<text x="149.0" y="364" font-size="12" fill="#1f2328" text-anchor="middle">t=0 / p=1.0</text>
+<rect x="270.0" y="77.5" width="57.0" height="262.5" rx="3" fill="#9aa5b1"/>
+<text x="298.5" y="71.5" font-size="11" fill="#374151" text-anchor="middle">93.75%</text>
+<rect x="333.0" y="95.0" width="57.0" height="245.0" rx="3" fill="#2f6fed"/>
+<text x="361.5" y="89.0" font-size="11" fill="#374151" text-anchor="middle">87.5%</text>
+<text x="327.0" y="364" font-size="12" fill="#1f2328" text-anchor="middle">t=0.2 / p=1.0</text>
+<rect x="448.0" y="112.5" width="57.0" height="227.5" rx="3" fill="#9aa5b1"/>
+<text x="476.5" y="106.5" font-size="11" fill="#374151" text-anchor="middle">81.25%</text>
+<rect x="511.0" y="130.0" width="57.0" height="210.0" rx="3" fill="#2f6fed"/>
+<text x="539.5" y="124.0" font-size="11" fill="#374151" text-anchor="middle">75%</text>
+<text x="505.0" y="364" font-size="12" fill="#1f2328" text-anchor="middle">t=0.5 / p=1.0</text>
+<rect x="626.0" y="95.0" width="57.0" height="245.0" rx="3" fill="#9aa5b1"/>
+<text x="654.5" y="89.0" font-size="11" fill="#374151" text-anchor="middle">87.5%</text>
+<rect x="689.0" y="112.5" width="57.0" height="227.5" rx="3" fill="#2f6fed"/>
+<text x="717.5" y="106.5" font-size="11" fill="#374151" text-anchor="middle">81.25%</text>
+<text x="683.0" y="364" font-size="12" fill="#1f2328" text-anchor="middle">t=0 / p=0.8</text>
+<rect x="804.0" y="130.0" width="57.0" height="210.0" rx="3" fill="#9aa5b1"/>
+<text x="832.5" y="124.0" font-size="11" fill="#374151" text-anchor="middle">75%</text>
+<rect x="867.0" y="130.0" width="57.0" height="210.0" rx="3" fill="#2f6fed"/>
+<text x="895.5" y="124.0" font-size="11" fill="#374151" text-anchor="middle">75%</text>
+<text x="861.0" y="364" font-size="12" fill="#1f2328" text-anchor="middle">t=0.2 / p=0.5</text>
+<rect x="60" y="390" width="14" height="14" rx="3" fill="#9aa5b1"/>
+<text x="80" y="402" font-size="13" fill="#1f2328">R9 判定器</text>
+<rect x="260" y="390" width="14" height="14" rx="3" fill="#2f6fed"/>
+<text x="280" y="402" font-size="13" fill="#1f2328">R11 判定器</text>
+</svg>

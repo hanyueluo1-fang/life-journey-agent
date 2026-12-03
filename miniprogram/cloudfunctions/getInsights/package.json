@@ -1,0 +1,9 @@
+{
+  "name": "yima-get-insights",
+  "version": "1.0.0",
+  "description": "全量记录 + 服务端聚合的 summary",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

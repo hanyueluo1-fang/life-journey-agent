@@ -1,0 +1,18 @@
+<view class="bottom-nav">
+  <button class="nav-item {{active === 'record' ? 'is-active' : ''}}" data-target="record" bindtap="jump" plain="true" hover-class="none">
+    <text class="nav-label">记录</text>
+    <view class="nav-underline"></view>
+  </button>
+  <button class="nav-item {{active === 'insights' ? 'is-active' : ''}}" data-target="insights" bindtap="jump" plain="true" hover-class="none">
+    <text class="nav-label">洞察</text>
+    <view class="nav-underline"></view>
+  </button>
+  <button class="nav-item {{active === 'chat' ? 'is-active' : ''}}" data-target="chat" bindtap="jump" plain="true" hover-class="none">
+    <text class="nav-label">聊天</text>
+    <view class="nav-underline"></view>
+  </button>
+  <button class="nav-item {{active === 'profile' ? 'is-active' : ''}}" data-target="profile" bindtap="jump" plain="true" hover-class="none">
+    <text class="nav-label">我的</text>
+    <view class="nav-underline"></view>
+  </button>
+</view>

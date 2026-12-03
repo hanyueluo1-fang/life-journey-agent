@@ -1,0 +1,9 @@
+{
+  "name": "yima-save-settings",
+  "version": "1.0.0",
+  "description": "保存/更新用户 settings",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

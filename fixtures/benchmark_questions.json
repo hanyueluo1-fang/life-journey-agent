@@ -1,0 +1,77 @@
+[
+  {
+    "question": "上一次实际经期什么时候开始、什么时候结束？",
+    "calls": [{"name": "get_recent_periods", "arguments": {"limit": 1}}],
+    "expected_source_ids": ["mock-period-02"],
+    "expected_answer": "2026-11-07 开始，2026-11-11 结束，为样例中的实际经期。"
+  },
+  {
+    "question": "最近一次实际经期期间有哪些运动记录？",
+    "calls": [
+      {"name": "get_recent_periods", "arguments": {"limit": 1}},
+      {"name": "get_exercises", "arguments": {"start_date": "2026-11-07", "end_date": "2026-11-11"}}
+    ],
+    "expected_source_ids": ["mock-period-02", "mock-exercise-07", "mock-exercise-08", "mock-exercise-09"],
+    "expected_answer": "散步 30 分钟、瑜伽 20 分钟、跑步 25 分钟，共 3 条、75 分钟。"
+  },
+  {
+    "question": "2026-11-07 有什么运动记录？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2026-11-07", "end_date": "2026-11-07"}}],
+    "expected_source_ids": ["mock-exercise-07"],
+    "expected_answer": "散步 30 分钟，2.0 公里。"
+  },
+  {
+    "question": "2026-11-11 跑了多远？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2026-11-11", "end_date": "2026-11-11"}}],
+    "expected_source_ids": ["mock-exercise-09"],
+    "expected_answer": "跑步 3.5 公里。"
+  },
+  {
+    "question": "2026-11-09 的瑜伽记录有距离吗？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2026-11-09", "end_date": "2026-11-09"}}],
+    "expected_source_ids": ["mock-exercise-08"],
+    "expected_answer": "有 20 分钟的瑜伽记录，瑜伽按时长记录，距离不适用。"
+  },
+  {
+    "question": "2026-11-08 有运动记录吗？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2026-11-08", "end_date": "2026-11-08"}}],
+    "expected_source_ids": [],
+    "expected_answer": "查到 0 条运动记录，无法判断当天是否运动。"
+  },
+  {
+    "question": "2026-10-31 到 2026-11-01 这两天各有什么运动？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2026-10-31", "end_date": "2026-11-01"}}],
+    "expected_source_ids": ["mock-exercise-04", "mock-exercise-05"],
+    "expected_answer": "10-31 跑步 20 分钟，11-01 散步 15 分钟。"
+  },
+  {
+    "question": "2025-12-31 到 2026-01-01 有哪些运动？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2025-12-31", "end_date": "2026-01-01"}}],
+    "expected_source_ids": ["mock-exercise-01", "mock-exercise-02"],
+    "expected_answer": "12-31 散步 20 分钟，01-01 骑行 35 分钟。"
+  },
+  {
+    "question": "2026-10-10 到 2026-10-14 运动记录有哪些？",
+    "calls": [{"name": "get_exercises", "arguments": {"start_date": "2026-10-10", "end_date": "2026-10-14"}}],
+    "expected_source_ids": ["mock-exercise-03"],
+    "expected_answer": "10-12 瑜伽 25 分钟。"
+  },
+  {
+    "question": "2026-12-05 的预测经期是最近一次实际记录吗？",
+    "calls": [{"name": "get_recent_periods", "arguments": {"limit": 1}}],
+    "expected_source_ids": ["mock-period-02"],
+    "expected_answer": "最近一次实际记录是 2026-11-07 至 2026-11-11。"
+  },
+  {
+    "question": "最近两次实际经期分别是什么时候？",
+    "calls": [{"name": "get_recent_periods", "arguments": {"limit": 2}}],
+    "expected_source_ids": ["mock-period-02", "mock-period-01"],
+    "expected_answer": "最近一次是 2026-11-07 至 2026-11-11，上一次是 2026-10-10 至 2026-10-14，均为实际经期。"
+  },
+  {
+    "question": "公众号文章里写过瑜伽吗？",
+    "calls": [{"name": "search_articles", "arguments": {"keyword": "瑜伽"}}],
+    "expected_source_ids": ["ab8ec3418e81dd236a98dbe5901039519aa974a8be973f9dd01d3a0602f04056"],
+    "expected_answer": "《经期也能轻运动的一周》（2026-11-17）写到经期做了瑜伽。"
+  }
+]

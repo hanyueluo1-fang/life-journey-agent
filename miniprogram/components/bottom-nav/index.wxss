@@ -1,0 +1,49 @@
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8rpx;
+  padding: 16rpx 18rpx calc(env(safe-area-inset-bottom) + 16rpx);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18rpx);
+  border-top: 1rpx solid #e6eaf1;
+}
+
+.nav-item {
+  display: grid;
+  place-items: center;
+  gap: 8rpx;
+  padding: 14rpx 12rpx;
+  background: transparent;
+  color: #788190;
+  border-radius: 18rpx;
+}
+
+.nav-item::after {
+  border: none;
+}
+
+.nav-label {
+  font-size: 24rpx;
+  line-height: 1;
+}
+
+.nav-underline {
+  width: 32rpx;
+  height: 6rpx;
+  border-radius: 999rpx;
+  background: transparent;
+}
+
+.nav-item.is-active {
+  color: #e24f88;
+  background: rgba(255, 92, 147, 0.08);
+}
+
+.nav-item.is-active .nav-underline {
+  background: #ff5c93;
+}

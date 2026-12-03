@@ -1,0 +1,164 @@
+<view class="page">
+  <view class="section">
+    <view class="card">
+      <view class="card-title-row">
+        <view class="month-switch">
+          <text class="month-arrow" bindtap="prevMonth">‹</text>
+          <view class="card-title">{{monthName}}</view>
+          <text class="month-arrow" bindtap="nextMonth">›</text>
+        </view>
+        <button class="btn btn-quiet" wx:if="{{showResetButton}}" bindtap="resetToCurrent">回到本月</button>
+      </view>
+
+      <view class="calendar-swipe" bindtouchstart="onCalendarTouchStart" bindtouchend="onCalendarTouchEnd">
+        <view class="calendar-grid {{calendarAnim}}">
+          <text class="calendar-weekday" wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
+          <block wx:for="{{cells}}" wx:key="dateKey">
+            <view class="day {{item.inMonth ? '' : 'is-muted'}} {{item.inMonth && item.state === 'period' ? 'is-period' : ''}} {{item.inMonth && item.state === 'predicted' ? 'is-predicted' : ''}} {{item.inMonth && item.state === 'ovulation' ? 'is-ovulation' : ''}} {{item.inMonth && item.hasFlowPainRecord ? 'has-period-record' : ''}} {{item.inMonth && item.hasSports ? 'has-sports' : ''}} {{item.inMonth && item.today ? 'is-today' : ''}} {{item.inMonth && item.selected ? 'is-selected' : ''}}" data-date="{{item.dateKey}}" data-in-month="{{item.inMonth}}" bindtap="selectDay">
+              <text class="day-number">{{item.inMonth ? item.day : ''}}</text>
+              <text class="day-boundary" wx:if="{{item.inMonth && item.periodBoundary === 'start'}}">始</text>
+              <text class="day-boundary" wx:if="{{item.inMonth && item.periodBoundary === 'end'}}">止</text>
+              <text class="day-boundary" wx:if="{{item.inMonth && item.periodBoundary === 'both'}}">始止</text>
+              <text class="day-sport" wx:if="{{item.inMonth && item.hasSports}}">{{item.firstSportIcon}}</text>
+              <text class="day-record-dot" wx:if="{{item.inMonth && item.hasFlowPainRecord}}"></text>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="chip-row">
+        <view class="chip is-primary">经期</view>
+        <view class="chip is-secondary">预测经期</view>
+        <view class="chip is-success">排卵期</view>
+        <view class="chip">普通日</view>
+      </view>
+
+      <view class="muted">{{detailLine}}</view>
+    </view>
+
+    <view class="card" wx:if="{{!isFutureSelected && isSelectedInView}}">
+      <view class="card-title-row">
+        <view class="period-heading">
+          <view class="card-title">姨妈来了</view>
+          <view class="card-subtitle">{{periodStatusText}}</view>
+        </view>
+      </view>
+
+      <view class="period-action-buttons">
+        <button class="btn btn-ghost" wx:if="{{!isSelectedStart}}" bindtap="markPeriodStart">标记开始</button>
+        <button class="btn btn-ghost is-danger" wx:if="{{isSelectedStart}}" bindtap="clearPeriodStart">取消开始</button>
+        <button class="btn btn-primary {{canMarkPeriodEnd ? '' : 'is-disabled'}}" wx:if="{{!isSelectedEnd}}" disabled="{{!canMarkPeriodEnd}}" bindtap="markPeriodEnd">标记结束</button>
+        <button class="btn btn-ghost is-danger" wx:if="{{isSelectedEnd}}" bindtap="clearPeriodEnd">取消结束</button>
+      </view>
+
+      <view class="field-group">
+        <view class="field">
+          <view class="field-label">流量</view>
+          <view class="choice-row">
+            <block wx:for="{{flowOptions}}" wx:key="value">
+              <view class="choice {{selectedFlow === item.value ? 'is-active' : ''}}" data-value="{{item.value}}" bindtap="selectFlow">
+                {{item.label}}
+              </view>
+            </block>
+          </view>
+        </view>
+
+        <view class="field">
+          <view class="field-label">痛感</view>
+          <view class="choice-row is-tight">
+            <block wx:for="{{painOptions}}" wx:key="value">
+              <view class="choice choice--pain {{selectedPain === item.value ? 'is-active' : ''}}" data-value="{{item.value}}" bindtap="selectPain">
+                <view class="choice-value">{{item.label}}</view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!isFutureSelected && isSelectedInView}}">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">运动</view>
+        </view>
+      </view>
+
+      <view class="sports-grid" wx:if="{{sportOptions.length > 0}}">
+        <block wx:for="{{sportOptions}}" wx:key="value">
+          <view class="sport-item {{item.logged ? 'is-active' : ''}}" data-value="{{item.value}}" bindtap="openSportSheet">
+            <view class="sport-icon">{{item.icon}}</view>
+            <view class="sport-label">{{item.label}}</view>
+            <view class="sport-tag" wx:if="{{item.needsDistance}}">公里</view>
+          </view>
+        </block>
+      </view>
+      <view class="muted" wx:else>还没有选运动类型，先去"我的 → 编辑"里勾选。</view>
+
+      <view class="sport-log-list" wx:if="{{sportsDetail.length > 0}}">
+        <view class="sport-log-item" wx:for="{{sportsDetail}}" wx:key="type" data-index="{{item.index}}" bindtap="editSportEntry">
+          <text class="sport-log-icon">{{item.icon}}</text>
+          <view class="sport-log-main">
+            <view class="sport-log-name">{{item.label}}</view>
+            <view class="sport-log-sum">{{item.summary}}</view>
+          </view>
+          <text class="sport-log-edit">编辑</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card muted-card" wx:if="{{isFutureSelected}}">
+      <view class="muted">{{futureHint}}</view>
+    </view>
+
+    <!-- 翻到不含选中日期的月份：不跨月显示数据，提示点选 -->
+    <view class="card muted-card" wx:if="{{!isFutureSelected && !isSelectedInView}}">
+      <view class="muted">当前月份还没有选中日期，点选一天即可查看和记录。</view>
+    </view>
+  </view>
+
+  <bottom-nav active="record" />
+
+  <!-- 底部弹窗：填写运动时长 / 公里数 -->
+  <view class="sheet-mask {{sportSheet.visible ? 'is-visible' : ''}}" bindtap="closeSportSheet" catchtouchmove="noop"></view>
+  <view class="sheet {{sportSheet.visible ? 'is-visible' : ''}}" catchtouchmove="noop" style="transform: translateY({{sportSheet.visible ? '-' + keyboardHeight + 'px' : '110%'}});">
+    <view class="sheet-header">
+      <text class="sheet-icon">{{sportSheet.icon}}</text>
+      <view class="sheet-title">{{sportSheet.label}}</view>
+      <text class="sheet-close" bindtap="closeSportSheet">×</text>
+    </view>
+    <view class="sheet-body">
+      <view class="sheet-field">
+        <text class="sheet-label">{{sportSheet.unit === 'day' ? '天数' : '时长（分钟）'}}</text>
+        <input
+          class="sheet-input"
+          type="number"
+          placeholder="{{sportSheet.unit === 'day' ? '例如 3' : '例如 30'}}"
+          value="{{sportSheet.minutes}}"
+          adjust-position="{{false}}"
+          bindkeyboardheightchange="onSheetKeyboardHeightChange"
+          bindinput="onSportMinutesInput"
+        />
+      </view>
+      <view class="sheet-field" wx:if="{{sportSheet.needsDistance}}">
+        <text class="sheet-label">公里数</text>
+        <input
+          class="sheet-input"
+          type="digit"
+          placeholder="例如 3.5"
+          value="{{sportSheet.distance}}"
+          adjust-position="{{false}}"
+          bindkeyboardheightchange="onSheetKeyboardHeightChange"
+          bindinput="onSportDistanceInput"
+        />
+      </view>
+    </view>
+    <view class="sheet-footer">
+      <button
+        class="btn btn-ghost is-danger"
+        wx:if="{{sportSheet.editIndex > -1}}"
+        bindtap="removeSportSheet"
+      >删除</button>
+      <button class="btn btn-primary" bindtap="confirmSportSheet">保存</button>
+    </view>
+  </view>
+</view>

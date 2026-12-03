@@ -1,0 +1,9 @@
+{
+  "name": "yima-get-month-data",
+  "version": "1.0.0",
+  "description": "拉某月 ±1 的记录 + settings",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

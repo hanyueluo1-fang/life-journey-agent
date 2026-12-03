@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS records (
+    _openid CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    date DATE NOT NULL,
+    isPeriod TINYINT(1) NOT NULL,
+    isPeriodStart TINYINT(1) NOT NULL,
+    isPeriodEnd TINYINT(1) NOT NULL,
+    periodPhase VARCHAR(16) NOT NULL,
+    sports JSON NOT NULL,
+    sportsDetail JSON NOT NULL,
+    symptoms JSON NOT NULL,
+    note VARCHAR(512) NULL,
+    flowLevel VARCHAR(8) NULL,
+    pain VARCHAR(8) NULL,
+    temperature VARCHAR(8) NULL,
+    mood VARCHAR(16) NULL,
+    moodLabel VARCHAR(16) NULL,
+    createdAt DATETIME(6) NOT NULL COMMENT 'Asia/Shanghai',
+    updatedAt DATETIME(6) NOT NULL COMMENT 'Asia/Shanghai',
+    UNIQUE KEY records_openid_date (_openid, date)
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;

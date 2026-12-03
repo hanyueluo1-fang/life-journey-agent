@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/setup/index",
+    "pages/record/index",
+    "pages/insights/index",
+    "pages/chat/index",
+    "pages/profile/index",
+    "pages/editor/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "姨妈记录",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f7fb",
+    "backgroundTextStyle": "light"
+  },
+  "lazyCodeLoading": "requiredComponents"
+}

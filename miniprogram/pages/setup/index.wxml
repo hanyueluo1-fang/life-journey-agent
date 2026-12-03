@@ -1,0 +1,96 @@
+<view class="page">
+  <!-- 老用户冷启动会 reLaunch 到记录页，跳转前用遮罩盖住表单，避免一闪 -->
+  <view class="setup-loading" wx:if="{{redirecting}}">
+    <view class="setup-loading-spinner"></view>
+    <text class="setup-loading-text">加载中…</text>
+  </view>
+
+  <view class="section" wx:if="{{!redirecting}}">
+    <view class="card" wx:if="{{!isEdit}}">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">首次设置</view>
+          <view class="card-subtitle">先把基础参数填好，再进入记录主屏。</view>
+        </view>
+        <view class="chip is-primary">初始化</view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">上次经期开始日期</text>
+        <picker mode="date" value="{{form.lastPeriodStart}}" bindchange="onDateChange">
+          <view class="input">{{form.lastPeriodStart || '选择日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!isEdit || editSection === 'cycle'}}">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">周期</view>
+          <view class="card-subtitle">用于预测下一次经期。</view>
+        </view>
+      </view>
+
+      <view class="form-grid form-grid--two">
+        <view class="field">
+          <text class="field-label">平均周期（天）</text>
+          <input class="input" type="number" value="{{form.avgCycleDays}}" bindinput="onInput" data-field="avgCycleDays" />
+        </view>
+
+        <view class="field">
+          <text class="field-label">平均经期（天）</text>
+          <input class="input" type="number" value="{{form.avgPeriodDays}}" bindinput="onInput" data-field="avgPeriodDays" />
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!isEdit || editSection === 'reminder'}}">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">提醒</view>
+          <view class="card-subtitle">设定每日提醒时间和提前天数。</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">提醒时间</text>
+        <picker mode="time" value="{{form.reminderTime}}" bindchange="onTimeChange">
+          <view class="input">{{form.reminderTime || '选择时间'}}</view>
+        </picker>
+      </view>
+
+      <view class="chip-row">
+        <button class="btn btn-ghost" bindtap="toggleSilent">夜间静默 {{form.silentMode ? '开' : '关'}}</button>
+        <button class="btn btn-ghost" bindtap="toggleReminder">提前 {{form.remindBeforeDays}} 天提醒</button>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!isEdit || editSection === 'sports'}}">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">我的运动</view>
+          <view class="card-subtitle">选中的运动会出现在记录页；标"公里"的会额外填公里数。</view>
+        </view>
+      </view>
+
+      <view class="sport-pref-grid">
+        <view
+          wx:for="{{sportCatalog}}"
+          wx:for-item="item"
+          wx:key="type"
+          class="sport-pref-item {{sportsPreferenceMap[item.type] ? 'is-active' : ''}}"
+          data-type="{{item.type}}"
+          bindtap="toggleSportPref"
+        >
+          <view class="sport-pref-icon">{{item.icon}}</view>
+          <view class="sport-pref-label">{{item.label}}</view>
+          <view class="sport-pref-mark" wx:if="{{item.needsDistance}}">公里</view>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn btn-primary btn-block" bindtap="submit">{{isEdit ? '保存' : '生成记录主屏'}}</button>
+  </view>
+
+  <bottom-nav active="profile" wx:if="{{!redirecting}}" />
+</view>

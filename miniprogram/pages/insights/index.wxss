@@ -1,0 +1,244 @@
+.chart-list {
+  display: grid;
+  gap: 18rpx;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 88rpx 1fr auto;
+  gap: 16rpx;
+  align-items: center;
+}
+
+.bar-track {
+  height: 14rpx;
+  border-radius: 999rpx;
+  background: #edf1f7;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff5c93, #e24f88);
+}
+
+.bar-fill.is-secondary {
+  background: linear-gradient(90deg, #7b68ff, #644bff);
+}
+
+.cycles-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12rpx;
+  padding: 20rpx 4rpx 0;
+  min-height: 320rpx;
+}
+
+.cycles-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.cycles-bar-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6rpx;
+  height: 240rpx;
+  width: 100%;
+}
+
+.cycles-bar {
+  position: relative;
+  flex: 1;
+  max-width: 36rpx;
+  height: 240rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4rpx;
+}
+
+.cycles-bar-value {
+  font-size: 20rpx;
+  line-height: 1;
+  color: #5e6778;
+}
+
+.cycles-bar-fill {
+  width: 100%;
+  border-radius: 8rpx 8rpx 4rpx 4rpx;
+}
+
+.cycles-bar-fill.cycle {
+  background: linear-gradient(180deg, #7b68ff, #5a44e6);
+}
+
+.cycles-bar-fill.period {
+  background: linear-gradient(180deg, #ff5c93, #e24f88);
+}
+
+.cycles-col-label {
+  font-size: 22rpx;
+  line-height: 1.2;
+  color: #5e6778;
+  text-align: center;
+}
+
+.cycles-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+  margin-top: 16rpx;
+}
+
+.cycles-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 22rpx;
+  color: #5e6778;
+}
+
+.cycles-legend-swatch {
+  width: 22rpx;
+  height: 12rpx;
+  border-radius: 4rpx;
+}
+
+.cycles-legend-swatch.cycle {
+  background: linear-gradient(180deg, #7b68ff, #5a44e6);
+}
+
+.cycles-legend-swatch.period {
+  background: linear-gradient(180deg, #ff5c93, #e24f88);
+}
+
+.yearly-empty {
+  margin-top: 12rpx;
+  text-align: center;
+}
+
+.scope-controls {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.scope-switch {
+  display: inline-flex;
+  padding: 4rpx;
+  border-radius: 999rpx;
+  background: #f2f4f8;
+}
+
+.scope-item {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: #5e6778;
+}
+
+.scope-item.is-active {
+  background: #ffffff;
+  color: #1f2430;
+  box-shadow: 0 2rpx 8rpx rgba(15, 22, 41, 0.08);
+}
+
+.scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.scope-tab {
+  padding: 8rpx 18rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #5e6778;
+  background: #f5f6fa;
+}
+
+.scope-tab.is-active {
+  background: rgba(31, 185, 155, 0.14);
+  color: #159a80;
+  box-shadow: inset 0 0 0 1rpx rgba(21, 154, 128, 0.22);
+}
+
+.scope-picker {
+  flex: 0 1 auto;
+}
+
+.scope-picker-input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: #f5f6fa;
+  color: #1f2430;
+  font-size: 24rpx;
+}
+
+.scope-picker-arrow {
+  color: #7a8296;
+  font-size: 22rpx;
+}
+
+.sports-stats {
+  margin-top: 16rpx;
+  display: grid;
+  gap: 12rpx;
+}
+
+.sports-stats-head {
+  display: flex;
+  gap: 10rpx;
+  font-size: 24rpx;
+  color: #5e6778;
+}
+
+.sports-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 16rpx;
+  background: #f7f8fb;
+}
+
+.sports-row-icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.sports-row-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4rpx;
+}
+
+.sports-row-name {
+  font-size: 28rpx;
+  color: #1f2430;
+  font-weight: 500;
+}
+
+.sports-row-sub {
+  font-size: 24rpx;
+  color: #5e6778;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx;
+}

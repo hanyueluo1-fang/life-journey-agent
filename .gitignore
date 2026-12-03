@@ -1,0 +1,12 @@
+.env
+.claude/settings.local.json
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+/data/
+# 测试临时目录（自定义 cache_dir 遗留）
+.pytest-tmp*/
+.pytest-blocker-tmp/

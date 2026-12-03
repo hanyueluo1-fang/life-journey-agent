@@ -1,0 +1,122 @@
+{
+  "extracted_at": "2026-12-01T14:16:38+08:00",
+  "openid_hash": "1402523dff8e28053c4703661f909c45e6339e6ddbd54f0f7669b9c2f2ae8443",
+  "queries": {
+    "periods_recent2": [
+      {
+        "start_date": "2026-11-17",
+        "end_date": "2026-11-20",
+        "source_id": "local-period:2026-11-17",
+        "actual": true
+      },
+      {
+        "start_date": "2026-10-23",
+        "end_date": "2026-10-27",
+        "source_id": "local-period:2026-10-23",
+        "actual": true
+      }
+    ],
+    "exercise_2026_11": [
+      {
+        "date": "2026-11-03",
+        "type": "骑行",
+        "minutes": 50,
+        "source_id": "local-exercise:2026-11-03:1",
+        "distance": 8.6
+      },
+      {
+        "date": "2026-11-05",
+        "type": "骑行",
+        "minutes": 51,
+        "source_id": "local-exercise:2026-11-05:1",
+        "distance": 11
+      },
+      {
+        "date": "2026-11-06",
+        "type": "骑行",
+        "minutes": 26,
+        "source_id": "local-exercise:2026-11-06:1",
+        "distance": 4.7
+      },
+      {
+        "date": "2026-11-09",
+        "type": "骑行",
+        "minutes": 40,
+        "source_id": "local-exercise:2026-11-09:1",
+        "distance": 7.6
+      },
+      {
+        "date": "2026-11-10",
+        "type": "骑行",
+        "minutes": 40,
+        "source_id": "local-exercise:2026-11-10:1",
+        "distance": 7.1
+      },
+      {
+        "date": "2026-11-11",
+        "type": "力量",
+        "minutes": 15,
+        "source_id": "local-exercise:2026-11-11:1"
+      },
+      {
+        "date": "2026-11-12",
+        "type": "骑行",
+        "minutes": 40,
+        "source_id": "local-exercise:2026-11-12:1",
+        "distance": 7.6
+      },
+      {
+        "date": "2026-11-15",
+        "type": "骑行",
+        "minutes": 41,
+        "source_id": "local-exercise:2026-11-15:1",
+        "distance": 7.6
+      },
+      {
+        "date": "2026-11-18",
+        "type": "骑行",
+        "minutes": 50,
+        "source_id": "local-exercise:2026-11-18:1",
+        "distance": 9.1
+      },
+      {
+        "date": "2026-11-19",
+        "type": "力量",
+        "minutes": 15,
+        "source_id": "local-exercise:2026-11-19:1"
+      },
+      {
+        "date": "2026-11-26",
+        "type": "骑行",
+        "minutes": 50,
+        "source_id": "local-exercise:2026-11-26:1",
+        "distance": 9.5
+      },
+      {
+        "date": "2026-11-29",
+        "type": "徒步",
+        "minutes": 300,
+        "source_id": "local-exercise:2026-11-29:1",
+        "distance": 10
+      }
+    ],
+    "exercise_2026_11_24_30": [
+      {
+        "date": "2026-11-26",
+        "type": "骑行",
+        "minutes": 50,
+        "source_id": "local-exercise:2026-11-26:1",
+        "distance": 9.5
+      },
+      {
+        "date": "2026-11-29",
+        "type": "徒步",
+        "minutes": 300,
+        "source_id": "local-exercise:2026-11-29:1",
+        "distance": 10
+      }
+    ],
+    "articles_2026_11_20": [],
+    "exercise_2026_12": []
+  }
+}

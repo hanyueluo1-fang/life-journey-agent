@@ -1,0 +1,9 @@
+{
+  "name": "yima-admin-api",
+  "version": "1.0.0",
+  "description": "运营管理后台接口（口令鉴权）：统计大盘 / 用户列表 / 用户详情 / 清空指定用户",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

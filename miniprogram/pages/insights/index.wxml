@@ -1,0 +1,112 @@
+<view class="page">
+  <view class="section">
+    <view class="card">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">洞察</view>
+          <view class="card-subtitle">看周期和运动趋势，不堆复杂报表。</view>
+        </view>
+      </view>
+
+      <view class="stats-grid">
+        <view class="stats-item">
+          <text class="stats-label">平均周期</text>
+          <text class="stats-value">{{summary.avgCycleDays}} 天</text>
+        </view>
+        <view class="stats-item">
+          <text class="stats-label">平均经期</text>
+          <text class="stats-value">{{summary.avgPeriodDays}} 天</text>
+        </view>
+        <view class="stats-item">
+          <text class="stats-label">记录量</text>
+          <text class="stats-value">{{summary.totalRecords}} 条</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">近 6 次周期趋势</view>
+          <view class="card-subtitle">粉色柱=本次经期天数，紫色柱=周期天数（到下次经期）</view>
+        </view>
+      </view>
+
+      <view class="cycles-chart" wx:if="{{summary.recentCycles.length > 0}}">
+        <view class="cycles-col" wx:for="{{summary.recentCycles}}" wx:key="startKey">
+          <view class="cycles-bar-pair">
+            <view class="cycles-bar period">
+              <text class="cycles-bar-value">{{item.periodLabel}}</text>
+              <view class="cycles-bar-fill period" style="height: {{item.periodPx}}rpx;" wx:if="{{item.periodDays > 0}}"></view>
+            </view>
+            <view class="cycles-bar cycle">
+              <text class="cycles-bar-value">{{item.cycleLabel}}</text>
+              <view class="cycles-bar-fill cycle" style="height: {{item.cyclePx}}rpx;" wx:if="{{item.cycleDays > 0}}"></view>
+            </view>
+          </view>
+          <text class="cycles-col-label">{{item.dateLabel}}</text>
+        </view>
+      </view>
+      <view class="muted yearly-empty" wx:else>还没有周期记录，先在记录页标记开始</view>
+
+      <view class="cycles-legend">
+        <view class="cycles-legend-item">
+          <view class="cycles-legend-swatch period"></view>
+          <text>经期天数</text>
+        </view>
+        <view class="cycles-legend-item">
+          <view class="cycles-legend-swatch cycle"></view>
+          <text>周期天数</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title-row">
+        <view class="card-title">运动统计</view>
+        <view class="scope-controls">
+          <view class="scope-picker" wx:if="{{sportsBuckets.length > 0}}">
+            <picker
+              mode="selector"
+              range="{{sportsBucketLabels}}"
+              value="{{sportsActiveIndex}}"
+              bindchange="onSportsBucketChange"
+            >
+              <view class="scope-picker-input">
+                <text>{{activeSportsBucket ? activeSportsBucket.label : '选择时间'}}</text>
+                <text class="scope-picker-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+          <view class="scope-switch">
+            <view class="scope-item {{sportsScope === 'year' ? 'is-active' : ''}}" data-scope="year" bindtap="switchSportsScope">年</view>
+            <view class="scope-item {{sportsScope === 'month' ? 'is-active' : ''}}" data-scope="month" bindtap="switchSportsScope">月</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="sports-stats" wx:if="{{activeSportsBucket && activeSportsBucket.rows.length > 0}}">
+        <view class="sports-stats-head">
+          <text>共 {{activeSportsBucket.totalCount}} 次</text>
+          <text>·</text>
+          <text>{{activeSportsBucket.totalMinutes}} 分钟</text>
+        </view>
+        <view class="sports-row" wx:for="{{activeSportsBucket.rows}}" wx:key="type">
+          <text class="sports-row-icon">{{item.icon}}</text>
+          <view class="sports-row-main">
+            <view class="sports-row-name">{{item.label}}</view>
+            <view class="sports-row-sub">
+              <text>{{item.count}} 次</text>
+              <text>·</text>
+              <text>{{item.minutes}} {{item.unitLabel || '分钟'}}</text>
+              <text wx:if="{{item.needsDistance && item.distance > 0}}"> · {{item.distance}} 公里</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="muted yearly-empty" wx:else>还没有运动记录，先去记录页点一下运动图标。</view>
+    </view>
+  </view>
+
+  <bottom-nav active="insights" />
+</view>

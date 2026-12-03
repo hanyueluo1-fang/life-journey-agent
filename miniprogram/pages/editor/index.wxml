@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="section">
+    <view class="card">
+      <view class="card-title-row">
+        <view>
+          <view class="card-title">{{title}}</view>
+          <view class="card-subtitle">{{date}}</view>
+        </view>
+      </view>
+
+      <view class="muted future-banner" wx:if="{{isFuture}}">{{futureHint}}</view>
+
+      <view class="form-grid {{isFuture ? 'is-frozen' : ''}}">
+        <view class="field">
+          <text class="field-label">月经状态</text>
+          <picker mode="selector" range="{{periodOptions}}" range-key="label" value="{{periodIndex}}" bindchange="onPeriodChange" disabled="{{isFuture}}">
+            <view class="input">{{periodOptions[periodIndex].label}}</view>
+          </picker>
+        </view>
+
+        <view class="field">
+          <text class="field-label">流量</text>
+          <picker mode="selector" range="{{flowOptions}}" value="{{flowIndex}}" bindchange="onFlowChange" disabled="{{isFuture}}">
+            <view class="input">{{flowOptions[flowIndex]}}</view>
+          </picker>
+        </view>
+
+        <view class="field">
+          <text class="field-label">痛感（0-5）</text>
+          <input class="input" type="number" value="{{form.pain}}" bindinput="onInput" data-field="pain" disabled="{{isFuture}}" />
+        </view>
+
+        <view class="field">
+          <text class="field-label">体温</text>
+          <input class="input" type="text" value="{{form.temperature}}" bindinput="onInput" data-field="temperature" disabled="{{isFuture}}" />
+        </view>
+
+        <view class="field">
+          <text class="field-label">心情</text>
+          <picker mode="selector" range="{{moodOptions}}" value="{{moodIndex}}" bindchange="onMoodChange" disabled="{{isFuture}}">
+            <view class="input">{{moodOptions[moodIndex]}}</view>
+          </picker>
+        </view>
+
+        <view class="field">
+          <text class="field-label">症状</text>
+          <view class="chip-row">
+            <block wx:for="{{symptomOptions}}" wx:key="label">
+              <view class="chip {{form.symptoms.indexOf(item) > -1 ? 'is-primary' : ''}} {{isFuture ? 'is-disabled' : ''}}" data-label="{{item}}" bindtap="{{isFuture ? '' : 'toggleSymptom'}}">{{item}}</view>
+            </block>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field-label">日记</text>
+          <textarea class="textarea" value="{{form.note}}" bindinput="onInput" data-field="note" placeholder="记一句话就好" disabled="{{isFuture}}" />
+        </view>
+      </view>
+
+      <button class="btn btn-primary" bindtap="save" disabled="{{isFuture}}">保存</button>
+    </view>
+  </view>
+</view>

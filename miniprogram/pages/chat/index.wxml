@@ -1,0 +1,55 @@
+<view class="page chat-page">
+  <view class="section">
+    <view class="chat-header">
+      <view class="card-title">聊天</view>
+      <view class="quota-chip {{quotaExhausted ? 'is-danger' : ''}}">{{quotaLabel}}</view>
+    </view>
+
+    <scroll-view class="message-list" scroll-y scroll-into-view="{{lastMessageId}}" enhanced show-scrollbar="{{false}}">
+      <view class="empty-state" wx:if="{{messages.length === 0}}">
+        <view class="empty-icon">🌸</view>
+        <view class="empty-title">想了解什么？</view>
+        <view class="muted">可以问自己的记录，也可以聊聊经期和运动的小问题。</view>
+      </view>
+
+      <view class="message-row {{item.role === 'user' ? 'is-user' : ''}}" wx:for="{{messages}}" wx:key="id" id="{{item.id}}">
+        <view class="message-bubble {{item.role === 'user' ? 'is-user' : ''}}">
+          <view class="message-content">{{item.content}}</view>
+          <view class="message-images" wx:if="{{item.images.length}}">
+            <image
+              class="message-image"
+              wx:for="{{item.images}}"
+              wx:for-item="image"
+              wx:for-index="imageIndex"
+              wx:key="*this"
+              src="{{image}}"
+              mode="aspectFill"
+              data-index="{{index}}"
+              data-src="{{image}}"
+              bindtap="previewImage"
+            />
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="quota-banner" wx:if="{{quotaExhausted}}">
+      <text>本月额度已用完，去「我的」配置自己的 API Key</text>
+      <button class="btn btn-ghost quota-action" bindtap="goProfile">去配置</button>
+    </view>
+
+    <scroll-view class="quick-row" wx:if="{{!quotaExhausted}}" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="quick-row-inner">
+        <button class="quick-item" wx:for="{{quickQuestions}}" wx:key="*this" data-question="{{item}}" bindtap="sendQuickQuestion" plain="true" hover-class="none" disabled="{{sending || quotaLoading}}">{{item}}</button>
+      </view>
+    </scroll-view>
+
+    <view class="chat-input">
+      <textarea class="chat-textarea" value="{{inputValue}}" placeholder="问点什么…" maxlength="500" disabled="{{sending || quotaExhausted || quotaLoading}}" bindinput="onInput" bindconfirm="submitQuestion" confirm-type="send" auto-height />
+      <button class="chat-send {{sending || quotaExhausted || quotaLoading ? 'is-disabled' : ''}}" bindtap="submitQuestion" plain="true" hover-class="none" disabled="{{sending || quotaExhausted || quotaLoading}}">{{sending ? '思考中…' : '发送'}}</button>
+    </view>
+    <view class="sending-hint" wx:if="{{sending}}">思考中…</view>
+  </view>
+
+  <bottom-nav active="chat" />
+</view>

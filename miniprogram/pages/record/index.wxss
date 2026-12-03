@@ -1,0 +1,440 @@
+.month-switch {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.month-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 92, 147, 0.1);
+  color: #e63977;
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+/* 横向滑动区域：让整块日历可被手势捕获 */
+.calendar-swipe {
+  overflow: hidden;
+}
+
+/* 切月时的滑入动画 */
+.calendar-grid.anim-in-left {
+  animation: cal-in-left 0.26s ease;
+}
+
+.calendar-grid.anim-in-right {
+  animation: cal-in-right 0.26s ease;
+}
+
+@keyframes cal-in-left {
+  from { transform: translateX(40rpx); opacity: 0.35; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes cal-in-right {
+  from { transform: translateX(-40rpx); opacity: 0.35; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6rpx;
+}
+
+.calendar-weekday {
+  text-align: center;
+  color: #768092;
+  font-size: 22rpx;
+}
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 64rpx;
+  border-radius: 16rpx;
+  background: #ffffff;
+  color: #1f2430;
+  border: 1rpx solid transparent;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.day.is-muted {
+  color: transparent;
+  background: transparent;
+  pointer-events: none;
+}
+
+.day.is-muted.is-period,
+.day.is-muted.is-predicted,
+.day.is-muted.is-ovulation,
+.day.is-muted.is-today,
+.day.is-muted.is-selected {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.day.is-period {
+  background: rgba(255, 92, 147, 0.18);
+  color: #e13a75;
+}
+
+.day.is-predicted {
+  background: rgba(101, 79, 255, 0.12);
+  color: #6b57ff;
+}
+
+.day.is-ovulation {
+  background: rgba(33, 184, 156, 0.14);
+  color: #159a80;
+}
+
+.day.is-today .day-number {
+  color: #e13a75;
+}
+
+.day.is-selected {
+  border-color: #e13a75;
+  box-shadow: inset 0 0 0 3rpx #e13a75;
+  transform: scale(1.04);
+  z-index: 1;
+}
+
+.day-number {
+  font-size: 28rpx;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.day-boundary {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  min-width: 24rpx;
+  padding: 2rpx 5rpx;
+  border-radius: 999rpx;
+  background: #e13a75;
+  color: #ffffff;
+  font-size: 16rpx;
+  line-height: 1.2;
+}
+
+.day-sport {
+  position: absolute;
+  left: 8rpx;
+  bottom: 7rpx;
+  font-size: 20rpx;
+  line-height: 1;
+}
+
+.day-record-dot {
+  position: absolute;
+  right: 10rpx;
+  bottom: 10rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #e13a75;
+}
+
+.day.has-sports .day-number {
+  transform: translateY(-6rpx);
+}
+
+.day.has-period-record .day-number {
+  font-weight: 700;
+}
+
+.day-label {
+  position: absolute;
+  bottom: 8rpx;
+  font-size: 18rpx;
+  color: #e13a75;
+}
+
+.day.is-muted .day-label {
+  display: none;
+}
+
+.period-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.period-heading .card-subtitle {
+  margin-top: 0;
+}
+
+.period-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 4rpx;
+}
+
+.btn.is-disabled {
+  opacity: 0.45;
+}
+
+.record-list {
+  display: grid;
+  gap: 20rpx;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 8rpx 0;
+  border-top: 1rpx solid #edf1f6;
+}
+
+.record-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.record-main {
+  display: grid;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.record-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1f2430;
+}
+
+.field-group {
+  display: grid;
+  gap: 18rpx;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.choice-row.is-tight {
+  gap: 10rpx;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 16rpx;
+  background: #f2f4f8;
+  color: #5e6778;
+  font-size: 26rpx;
+}
+
+.choice.is-active {
+  background: rgba(255, 92, 147, 0.14);
+  color: #e63977;
+  box-shadow: inset 0 0 0 1rpx rgba(230, 57, 119, 0.25);
+}
+
+.choice--pain {
+  min-width: 64rpx;
+  padding: 12rpx 16rpx;
+}
+
+.choice-value {
+  line-height: 1;
+}
+
+.sports-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.sport-item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8rpx;
+  padding: 16rpx 8rpx;
+  border-radius: 18rpx;
+  background: #f7f8fb;
+  color: #5e6778;
+}
+
+.sport-item.is-active {
+  background: rgba(31, 185, 155, 0.12);
+  color: #159a80;
+  box-shadow: inset 0 0 0 1rpx rgba(21, 154, 128, 0.22);
+}
+
+.sport-icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.sport-label {
+  font-size: 24rpx;
+  line-height: 1.2;
+}
+
+.sport-tag {
+  position: absolute;
+  top: 6rpx;
+  right: 6rpx;
+  padding: 2rpx 6rpx;
+  border-radius: 999rpx;
+  background: rgba(21, 154, 128, 0.16);
+  color: #159a80;
+  font-size: 18rpx;
+  line-height: 1.4;
+}
+
+.sport-log-list {
+  margin-top: 18rpx;
+  display: grid;
+  gap: 10rpx;
+}
+
+.sport-log-item {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 16rpx;
+  background: #f7f8fb;
+}
+
+.sport-log-icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.sport-log-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4rpx;
+}
+
+.sport-log-name {
+  font-size: 28rpx;
+  color: #1f2430;
+  font-weight: 500;
+}
+
+.sport-log-sum {
+  font-size: 24rpx;
+  color: #5e6778;
+}
+
+.sport-log-edit {
+  font-size: 24rpx;
+  color: #159a80;
+}
+
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 22, 41, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 99;
+}
+
+.sheet-mask.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 24rpx 32rpx 40rpx;
+  box-shadow: 0 -16rpx 40rpx rgba(15, 22, 41, 0.12);
+  /* transform 由内联 style 控制（配合键盘高度上移）；这里只保留过渡动画 */
+  transition: transform 0.28s ease;
+  z-index: 100;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid #edf1f6;
+}
+
+.sheet-icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.sheet-title {
+  flex: 1;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2430;
+}
+
+.sheet-close {
+  padding: 4rpx 12rpx;
+  font-size: 44rpx;
+  line-height: 1;
+  color: #7a8296;
+}
+
+.sheet-body {
+  display: grid;
+  gap: 20rpx;
+  padding: 20rpx 0 8rpx;
+}
+
+.sheet-field {
+  display: grid;
+  gap: 10rpx;
+}
+
+.sheet-label {
+  font-size: 24rpx;
+  color: #5e6778;
+}
+
+.sheet-input {
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
+  background: #f5f6fa;
+  font-size: 30rpx;
+  color: #1f2430;
+}
+
+.sheet-footer {
+  display: flex;
+  gap: 12rpx;
+  padding-top: 12rpx;
+}
+
+.sheet-footer .btn {
+  flex: 1;
+}
+

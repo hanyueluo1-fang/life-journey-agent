@@ -1,0 +1,19 @@
+{
+  "periods": [
+    {"start_date": "2026-10-10", "end_date": "2026-10-14", "source_id": "mock-period-01", "actual": true},
+    {"start_date": "2026-11-07", "end_date": "2026-11-11", "source_id": "mock-period-02", "actual": true},
+    {"start_date": "2026-12-05", "end_date": "2026-12-09", "source_id": "mock-period-predicted", "actual": false}
+  ],
+  "exercises": [
+    {"date": "2025-12-31", "type": "散步", "minutes": 20, "distance": 1.5, "source_id": "mock-exercise-01"},
+    {"date": "2026-01-01", "type": "骑行", "minutes": 35, "distance": 8.0, "source_id": "mock-exercise-02"},
+    {"date": "2026-10-12", "type": "瑜伽", "minutes": 25, "source_id": "mock-exercise-03"},
+    {"date": "2026-10-31", "type": "跑步", "minutes": 20, "distance": 2.8, "source_id": "mock-exercise-04"},
+    {"date": "2026-11-01", "type": "散步", "minutes": 15, "distance": 1.1, "source_id": "mock-exercise-05"},
+    {"date": "2026-11-06", "type": "骑行", "minutes": 40, "distance": 9.0, "source_id": "mock-exercise-06"},
+    {"date": "2026-11-07", "type": "散步", "minutes": 30, "distance": 2.0, "source_id": "mock-exercise-07"},
+    {"date": "2026-11-09", "type": "瑜伽", "minutes": 20, "source_id": "mock-exercise-08"},
+    {"date": "2026-11-11", "type": "跑步", "minutes": 25, "distance": 3.5, "source_id": "mock-exercise-09"},
+    {"date": "2026-11-12", "type": "散步", "minutes": 10, "distance": 0.7, "source_id": "mock-exercise-10"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "yima-bootstrap",
+  "version": "1.0.0",
+  "description": "拉取当前用户档案 + settings",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

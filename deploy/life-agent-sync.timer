@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Life Agent weekly article sync
+
+[Timer]
+OnCalendar=Mon 03:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+# 2 GiB server tuning. MySQL defaults are tuned for larger machines:
+# performance_schema and one connection buffer per connection can consume
+# several hundred MiB, and high max_connections makes memory use grow under
+# load. Keep the buffer pool modest so MySQL, Python, and nginx can coexist
+# without OOM.
+[mysqld]
+innodb_buffer_pool_size=256M
+performance_schema=OFF
+max_connections=50

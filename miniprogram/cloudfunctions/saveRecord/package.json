@@ -1,0 +1,9 @@
+{
+  "name": "yima-save-record",
+  "version": "1.0.0",
+  "description": "按 date upsert 单条记录",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

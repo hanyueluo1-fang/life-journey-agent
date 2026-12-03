@@ -1,0 +1,17 @@
+[Unit]
+Description=life-agent FastAPI
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/life-agent
+EnvironmentFile=/home/ubuntu/life-agent/.env
+ExecStart=/home/ubuntu/life-agent/.venv/bin/uvicorn app.api.main:create_app --factory --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

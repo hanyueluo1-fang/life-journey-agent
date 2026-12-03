@@ -1,0 +1,18 @@
+[
+  {
+    "id": "current-date",
+    "question": "今天是几月几号",
+    "reference_date": "2026-11-24",
+    "known_bad_answer": "今天是2024年2月18日。",
+    "expected_first_tool": null
+  },
+  {
+    "id": "latest-exercise",
+    "question": "查询最近一次的运动",
+    "reference_date": "2026-11-24",
+    "known_bad_first_tool": "get_latest_period",
+    "expected_first_tool": "get_latest_exercise",
+    "expected_mock_date": "2026-11-12",
+    "expected_mock_source_id": "mock-exercise-10"
+  }
+]

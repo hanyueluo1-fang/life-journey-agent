@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>姨妈记录 · 运营后台</title>
+  <!--
+    运营管理后台（网页版）。部署方式见项目 README「运营管理后台」一节：
+      1. 云开发控制台开通「静态网站托管」，把本文件上传上去
+      2. 环境 → 登录授权 → 开启「匿名登录」（网页调云函数必需）
+      3. 部署 cloudfunctions/adminApi，并在云函数环境变量里配置 ADMIN_KEY
+      4. 用静态托管的默认域名 + ?env=<环境ID> 访问，输入口令登录
+  -->
+  <script src="https://imgcache.qq.com/qcloud/cloudbase-js-sdk/1.7.0/cloudbase.full.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f6f7fb;
+      color: #1f2430;
+      font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 24px;
+    }
+    header {
+      display: flex; align-items: center; gap: 12px;
+      max-width: 960px; margin: 0 auto 20px;
+    }
+    header h1 { font-size: 20px; }
+    .chip {
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(255, 92, 147, 0.12); color: #e63977; font-size: 12px;
+    }
+    header .grow { flex: 1; }
+    button {
+      border: none; border-radius: 10px; cursor: pointer;
+      padding: 8px 16px; font-size: 14px; background: #f2f4f8; color: #4b5568;
+    }
+    button:hover { filter: brightness(0.97); }
+    button.primary { background: linear-gradient(135deg, #ff5c93, #e24f88); color: #fff; }
+    button.danger { background: rgba(226, 79, 136, 0.12); color: #d34676; }
+    input[type="password"] {
+      border: 1px solid #e3e8f1; border-radius: 10px;
+      padding: 9px 12px; font-size: 14px; background: #fff; min-width: 0;
+    }
+    .card {
+      background: #fff; border: 1px solid #e6eaf1; border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(23, 29, 43, 0.04);
+      padding: 18px; margin-bottom: 16px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card h2 { font-size: 15px; margin-bottom: 12px; }
+    .muted { color: #768092; font-size: 12px; }
+    .login-row { display: flex; gap: 10px; margin-top: 12px; }
+    .login-row input { flex: 1; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat {
+      background: #fff; border: 1px solid #e6eaf1; border-radius: 14px; padding: 14px 16px;
+    }
+    .stat b { display: block; font-size: 24px; color: #1f2430; }
+    .stat span { font-size: 12px; color: #768092; }
+    .chart { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: 6px; }
+    .bar {
+      flex: 1; background: linear-gradient(180deg, #ff8db4, #e24f88);
+      border-radius: 3px 3px 0 0; min-height: 2px; position: relative;
+    }
+    .bar.zero { background: #edf0f5; min-height: 2px; }
+    .bar i {
+      position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+      display: none; white-space: nowrap; background: #1f2430; color: #fff;
+      border-radius: 5px; padding: 2px 7px; font-size: 11px; font-style: normal; z-index: 2;
+    }
+    .bar:hover i { display: block; }
+    .chart-labels { display: flex; gap: 3px; margin-top: 4px; }
+    .chart-labels span { flex: 1; text-align: center; font-size: 10px; color: #aeb6c6; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef1f6; }
+    th { color: #768092; font-weight: 500; font-size: 12px; }
+    td code {
+      font-family: Consolas, monospace; font-size: 12px; color: #5e6778;
+      max-width: 220px; display: inline-block; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
+    }
+    td .ops { display: flex; gap: 6px; }
+    td .ops button { padding: 4px 10px; font-size: 12px; }
+    .pager { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+    .mask {
+      position: fixed; inset: 0; background: rgba(15, 18, 27, 0.45);
+      display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; padding: 20px;
+      width: 100%; max-width: 720px; max-height: 84vh; overflow: auto;
+    }
+    .modal h2 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; }
+    .modal h2 .grow { flex: 1; }
+    .kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; font-size: 13px; margin-bottom: 14px; }
+    .kv dt { color: #768092; }
+    .rec-item {
+      display: flex; gap: 10px; align-items: baseline; padding: 7px 0;
+      border-bottom: 1px solid #eef1f6; font-size: 13px;
+    }
+    .rec-item .date { font-family: Consolas, monospace; color: #5e6778; }
+    .tag {
+      display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px;
+      background: rgba(255, 92, 147, 0.12); color: #e63977;
+    }
+    .tag.gray { background: #f2f4f8; color: #768092; }
+    .empty { color: #aeb6c6; text-align: center; padding: 24px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>姨妈记录 · 运营后台</h1>
+      <span class="chip" id="env-chip"></span>
+      <span class="grow"></span>
+      <button id="btn-refresh" hidden onclick="refreshAll()">刷新</button>
+    </header>
+
+    <section id="login-card" class="card">
+      <h2>登录</h2>
+      <p class="muted">输入管理口令（cloudfunctions/adminApi 里配置的 ADMIN_KEY）</p>
+      <div class="login-row">
+        <input id="key" type="password" placeholder="管理口令" onkeydown="if(event.key==='Enter')login()">
+        <button class="primary" onclick="login()">进入</button>
+      </div>
+    </section>
+
+    <main id="console" hidden>
+      <div class="stats-grid" id="stats-cards"></div>
+
+      <section class="card">
+        <h2>近 30 天记录数</h2>
+        <div id="chart" class="chart"></div>
+        <div id="chart-labels" class="chart-labels"></div>
+      </section>
+
+      <section class="card">
+        <h2>用户</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>openid</th><th>昵称</th><th>注册时间</th><th>记录数</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="users-body">
+            <tr><td colspan="5" class="empty">加载中…</td></tr>
+          </tbody>
+        </table>
+        <div class="pager">
+          <button id="btn-prev" onclick="turnPage(-1)">上一页</button>
+          <span class="muted" id="page-label"></span>
+          <button id="btn-next" onclick="turnPage(1)">下一页</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 用户详情弹层 -->
+  <div class="mask" id="detail-mask" hidden onclick="if(event.target===this)closeDetail()">
+    <div class="modal">
+      <h2><span id="detail-title">用户详情</span><span class="grow"></span><button onclick="closeDetail()">关闭</button></h2>
+      <dl class="kv" id="detail-settings"></dl>
+      <h2 style="font-size:14px">最近记录（最多 100 条）</h2>
+      <div id="detail-records"></div>
+    </div>
+  </div>
+
+  <script>
+    // 环境 ID 由 URL 传入（?env=环境ID），仓库里不留真实环境 ID
+    const ENV_ID = new URLSearchParams(location.search).get('env') || '';
+
+    let adminKey = localStorage.getItem('adminKey') || '';
+    let tcbApp = null;
+    let currentSkip = 0;
+    let lastUsers = { pageSize: 20 };
+
+    document.getElementById('env-chip').textContent = ENV_ID || '未指定（用 ?env=环境ID 打开）';
+    document.getElementById('key').value = adminKey;
+
+    async function callAdmin(action, payload = {}) {
+      const res = await tcbApp.callFunction({
+        name: 'adminApi',
+        data: { action, adminKey, payload }
+      });
+      const result = res && res.result;
+      if (!result || !result.ok) {
+        throw new Error((result && result.error) || '调用失败');
+      }
+      return result.data;
+    }
+
+    async function login() {
+      if (!ENV_ID) {
+        alert('请用 ?env=<环境ID> 打开本页');
+        return;
+      }
+      adminKey = document.getElementById('key').value.trim();
+      if (!adminKey) {
+        alert('请输入管理口令');
+        return;
+      }
+      localStorage.setItem('adminKey', adminKey);
+      tcbApp = cloudbase.init({ env: ENV_ID });
+      const auth = tcbApp.auth({ persistence: 'local' });
+      // 网页端匿名登录（需要控制台开启「匿名登录」），登录态本地持久化
+      if (!(await auth.hasLoginState())) {
+        await auth.signInAnonymously();
+      }
+      try {
+        await callAdmin('stats');
+      } catch (error) {
+        alert(error.message === 'unauthorized' ? '口令不对' : `初始化失败：${error.message}`);
+        return;
+      }
+      document.getElementById('login-card').hidden = true;
+      document.getElementById('console').hidden = false;
+      document.getElementById('btn-refresh').hidden = false;
+      refreshAll();
+    }
+
+    function refreshAll() {
+      loadStats();
+      loadUsers(0);
+    }
+
+    async function loadStats() {
+      const stats = await callAdmin('stats');
+      const cards = [
+        ['用户数', stats.userCount],
+        ['记录总数', stats.recordCount],
+        ['已设置用户', stats.settingsCount],
+        ['经期开始数', stats.periodStartCount],
+        ['近 30 天记录', stats.last30RecordCount],
+        ['近 30 天运动(分钟)', stats.last30SportMinutes]
+      ];
+      document.getElementById('stats-cards').innerHTML = cards
+        .map(([label, value]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`)
+        .join('');
+      renderChart(stats.last30);
+    }
+
+    function renderChart(last30) {
+      const max = Math.max(1, ...last30.map((d) => d.count));
+      document.getElementById('chart').innerHTML = last30
+        .map((d) => {
+          const height = Math.round((d.count / max) * 100);
+          const cls = d.count ? '' : 'zero';
+          return `<div class="bar ${cls}" style="height:${Math.max(2, height)}%"><i>${d.date} · ${d.count} 条</i></div>`;
+        })
+        .join('');
+      document.getElementById('chart-labels').innerHTML = last30
+        .map((d) => `<span>${d.date.slice(5).replace('-', '/')}</span>`)
+        .join('');
+    }
+
+    async function loadUsers(skip) {
+      const tbody = document.getElementById('users-body');
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">加载中…</td></tr>';
+      try {
+        lastUsers = await callAdmin('listUsers', { skip });
+        currentSkip = lastUsers.skip;
+        if (!lastUsers.users.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty">还没有用户</td></tr>';
+        } else {
+          tbody.innerHTML = lastUsers.users.map((user) => `
+            <tr>
+              <td><code title="${user.openid}">${user.openid}</code></td>
+              <td>${escapeHtml(user.nickName)}</td>
+              <td class="muted">${fmtDate(user.createdAt)}</td>
+              <td>${user.recordCount}</td>
+              <td><div class="ops">
+                <button onclick="openDetail('${user.openid}')">详情</button>
+                <button class="danger" onclick="wipeUser('${user.openid}', ${user.recordCount})">清空</button>
+              </div></td>
+            </tr>`).join('');
+        }
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">加载失败：${escapeHtml(error.message)}</td></tr>`;
+      }
+      const page = Math.floor(currentSkip / lastUsers.pageSize) + 1;
+      document.getElementById('page-label').textContent = `第 ${page} 页（从第 ${currentSkip + 1} 条起）`;
+      document.getElementById('btn-prev').disabled = currentSkip <= 0;
+      document.getElementById('btn-next').disabled = lastUsers.users.length < lastUsers.pageSize;
+    }
+
+    function turnPage(delta) {
+      const next = currentSkip + delta * lastUsers.pageSize;
+      if (next < 0) {
+        return;
+      }
+      loadUsers(next);
+    }
+
+    async function openDetail(openid) {
+      const mask = document.getElementById('detail-mask');
+      mask.hidden = false;
+      document.getElementById('detail-title').textContent = '用户详情';
+      document.getElementById('detail-settings').innerHTML = '<dt>加载中…</dt>';
+      document.getElementById('detail-records').textContent = '';
+      try {
+        const detail = await callAdmin('userDetail', { openid });
+        const s = detail.settings || {};
+        const kv = [
+          ['openid', openid],
+          ['上次经期开始', s.lastPeriodStart || '（未设置）'],
+          ['平均周期', s.avgCycleDays ? `${s.avgCycleDays} 天` : '（未设置）'],
+          ['平均经期', s.avgPeriodDays ? `${s.avgPeriodDays} 天` : '（未设置）'],
+          ['提前提醒', s.remindBeforeDays != null ? `${s.remindBeforeDays} 天` : '（未设置）'],
+          ['提醒时间', s.reminderTime || '（未设置）'],
+          ['运动偏好', (s.sportsPreference || []).join('、') || '（未设置）']
+        ];
+        document.getElementById('detail-settings').innerHTML = kv
+          .map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(String(v))}</dd>`)
+          .join('');
+        const records = detail.records.length
+          ? detail.records.map((rec) => {
+              const tags = [];
+              if (rec.isPeriodStart) tags.push('<span class="tag">经期开始</span>');
+              if (rec.isPeriodEnd) tags.push('<span class="tag">经期结束</span>');
+              if (rec.flowLevel) tags.push(`<span class="tag gray">流量 ${escapeHtml(rec.flowLevel)}</span>`);
+              if (rec.pain != null && rec.pain !== '') tags.push(`<span class="tag gray">痛感 ${escapeHtml(String(rec.pain))}</span>`);
+              for (const sport of rec.sports) {
+                const unit = sport.type === 'trip' ? '天' : '分钟';
+                tags.push(`<span class="tag gray">${escapeHtml(sport.type)} ${sport.minutes}${unit}</span>`);
+              }
+              return `<div class="rec-item"><span class="date">${rec.date}</span>${tags.join(' ') || '<span class="muted">（无标记）</span>'}</div>`;
+            }).join('')
+          : '<div class="empty">该用户还没有记录</div>';
+        document.getElementById('detail-records').innerHTML = records;
+      } catch (error) {
+        document.getElementById('detail-settings').innerHTML = `<dt>加载失败</dt><dd>${escapeHtml(error.message)}</dd>`;
+      }
+    }
+
+    function closeDetail() {
+      document.getElementById('detail-mask').hidden = true;
+    }
+
+    async function wipeUser(openid, recordCount) {
+      if (!confirm(`确定清空该用户的全部数据吗？\n\nopenid：${openid}\n当前记录数：${recordCount}\n\n此操作不可恢复（用户档案保留，重进小程序会走首次设置）。`)) {
+        return;
+      }
+      try {
+        await callAdmin('wipeUser', { openid });
+        alert('已清空');
+        refreshAll();
+      } catch (error) {
+        alert(`清空失败：${error.message}`);
+      }
+    }
+
+    function fmtDate(value) {
+      if (!value) {
+        return '—';
+      }
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('zh-CN', { hour12: false });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // 已有口令时自动登录
+    if (adminKey) {
+      login();
+    }
+  </script>
+</body>
+</html>

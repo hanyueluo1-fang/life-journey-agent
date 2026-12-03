@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "洞察",
+  "usingComponents": {
+    "bottom-nav": "/components/bottom-nav/index"
+  }
+}

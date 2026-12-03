@@ -1,0 +1,110 @@
+<view class="page">
+  <view class="puser">
+    <view class="puser-name">{{profile.nickName || '微信用户'}}</view>
+    <view class="puser-badge">已绑定微信</view>
+  </view>
+
+  <view class="pgroup">
+    <view class="pgroup-title">周期</view>
+    <view class="pcell" data-section="cycle" bindtap="editSection">
+      <view class="pcell-main">
+        <view class="pcell-t">周期参数</view>
+        <view class="pcell-s">平均周期、经期天数</view>
+      </view>
+      <view class="pcell-v">{{settings.avgCycleDays}} 天 / {{settings.avgPeriodDays}} 天 ›</view>
+    </view>
+    <view class="pcell" data-section="reminder" bindtap="editSection">
+      <view class="pcell-main">
+        <view class="pcell-t">提醒设置</view>
+        <view class="pcell-s">提前天数、提醒时间</view>
+      </view>
+      <view class="pcell-v">提前 {{settings.remindBeforeDays}} 天 · {{settings.reminderTime}} ›</view>
+    </view>
+    <view class="pcell" data-section="sports" bindtap="editSection">
+      <view class="pcell-main">
+        <view class="pcell-t">我的运动</view>
+        <view class="pcell-s">记录页展示哪些运动</view>
+      </view>
+      <view class="pcell-v">{{sportsPreferenceCount}} 项 ›</view>
+    </view>
+  </view>
+
+  <view class="pgroup">
+    <view class="pgroup-title">AI 聊天</view>
+    <view class="pcell">
+      <view class="pcell-main">
+        <view class="pcell-t">剩余额度</view>
+      </view>
+      <view class="pcell-v">{{chatQuotaText}}</view>
+    </view>
+    <view class="pcell" bindtap="openChatKeyEditor">
+      <view class="pcell-main">
+        <view class="pcell-t">自己的 API Key</view>
+        <view class="pcell-s">超出免费额度后使用，加密存储</view>
+      </view>
+      <view class="pcell-v">{{chatKeyText}} ›</view>
+    </view>
+    <view class="pcell">
+      <view class="pcell-main">
+        <view class="pcell-t">账户类型</view>
+      </view>
+      <view class="pcell-v">{{accountTypeText}}</view>
+    </view>
+  </view>
+
+  <view class="pgroup">
+    <view class="pgroup-title">更多</view>
+    <view class="pcell" bindtap="syncNow">
+      <view class="pcell-main">
+        <view class="pcell-t">同步与备份</view>
+        <view class="pcell-s">云开发在线保存，换手机也能接着用</view>
+      </view>
+      <view class="pcell-v">›</view>
+    </view>
+    <view class="pcell" bindtap="clearChatHistory">
+      <view class="pcell-main">
+        <view class="pcell-t">清空聊天记录</view>
+        <view class="pcell-s">只清空本机展示，不影响已保存的数据</view>
+      </view>
+      <view class="pcell-v">›</view>
+    </view>
+    <button class="pcell" open-type="share">
+      <view class="pcell-main">
+        <view class="pcell-t">分享给好友</view>
+      </view>
+      <view class="pcell-v">›</view>
+    </button>
+    <view class="pcell" bindtap="copyLink">
+      <view class="pcell-main">
+        <view class="pcell-t">复制链接</view>
+        <view class="pcell-s">复制入口文案，方便贴到群聊或朋友圈</view>
+      </view>
+      <view class="pcell-v">›</view>
+    </view>
+  </view>
+
+  <view class="key-editor-mask" wx:if="{{chatKeyEditorVisible}}" catchtouchmove="closeChatKeyEditor">
+    <view class="key-editor" catchtap="closeChatKeyEditor">
+      <view class="key-editor-panel" catchtap="noop">
+        <view class="card-title">自己的 API Key</view>
+        <view class="field">
+          <view class="field-label">服务商</view>
+          <picker mode="selector" range="{{chatProviderLabels}}" value="{{chatProviderIndex}}" bindchange="onChatProviderChange">
+            <view class="picker-value">{{chatProviderLabels[chatProviderIndex]}}</view>
+          </picker>
+        </view>
+        <view class="field">
+          <view class="field-label">API Key</view>
+          <input class="input" value="{{chatKeyValue}}" password placeholder="粘贴 API Key" bindinput="onChatKeyInput" />
+        </view>
+        <view class="key-editor-actions">
+          <button class="btn btn-ghost is-danger" bindtap="deleteChatKey" disabled="{{savingChatKey}}">删除</button>
+          <button class="btn btn-primary" bindtap="saveChatKey" disabled="{{savingChatKey}}">保存</button>
+        </view>
+        <view class="helper">Key 保存在服务端，用于你的 AI 聊天请求。</view>
+      </view>
+    </view>
+  </view>
+
+  <bottom-nav active="profile" />
+</view>

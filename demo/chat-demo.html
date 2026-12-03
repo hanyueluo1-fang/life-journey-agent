@@ -1,0 +1,623 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P4 聊天功能 · 交互 Demo</title>
+<style>
+  :root{
+    --bg:#f6f5f8; --card:#fff; --ink:#1f1b2e; --sub:#6b6580;
+    --brand:#e5588f; --brand-soft:#fde8f0; --line:#eceaeff2;
+    --ok:#2f9e6f; --warn:#d9880f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    gap:28px;padding:28px;flex-wrap:wrap;
+    background:radial-gradient(1200px 600px at 15% 0%,#fff 0%,#f2eef6 55%,#eee9f2 100%);
+    font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+  }
+
+  /* ---------- 手机外框 ---------- */
+  .phone{
+    width:375px;height:780px;background:var(--card);border-radius:38px;
+    box-shadow:0 24px 70px rgba(60,40,90,.20),0 2px 6px rgba(0,0,0,.06);
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+    border:1px solid #e7e2ee;
+  }
+  .notch{
+    position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:108px;height:26px;background:#14101d;border-radius:14px;z-index:30;
+  }
+  .statusbar{
+    height:44px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 18px 4px;font-size:12px;font-weight:600;color:var(--ink);z-index:20;
+  }
+
+  /* ---------- 顶部栏 ---------- */
+  .appbar{
+    flex:0 0 auto;padding:2px 16px 10px;display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .appbar h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+  .appbar .spacer{flex:1}
+  .gear{
+    border:0;background:transparent;font-size:16px;cursor:pointer;color:#8b849c;
+    padding:4px;border-radius:8px;line-height:1;transition:.15s;
+  }
+  .gear:hover{background:#f3f1f6;color:#4a4360}
+
+  /* ---------- 设置页 ---------- */
+  .page{
+    position:absolute;inset:0;background:#f6f5f8;z-index:35;display:flex;flex-direction:column;
+    transform:translateX(100%);transition:transform .26s cubic-bezier(.2,.8,.3,1);
+  }
+  .page.show{transform:none}
+  .pagebar{
+    height:52px;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;
+    background:#fff;border-bottom:1px solid var(--line);margin-top:44px;
+  }
+  .pagebar .back{
+    border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#4a4360;
+    padding:0 6px;
+  }
+  .pagebar h1{font-size:16px;margin:0;font-weight:700}
+  .pagebody{flex:1;overflow-y:auto;padding:14px 14px 24px}
+  .group{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:14px;border:1px solid var(--line)}
+  .group-title{font-size:12px;color:var(--sub);padding:10px 14px 6px;font-weight:600}
+  .cell{
+    display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;
+    border-top:1px solid var(--line);
+  }
+  .cell:first-of-type{border-top:0}
+  .cell:hover{background:#faf9fc}
+  .cell > div:first-child{flex:1}
+  .cell-t{font-size:14px}
+  .cell-s{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .cell-v{font-size:13px;color:var(--sub);white-space:nowrap}
+  .cell-v.ok{color:var(--ok);font-weight:600}
+  .cell-v.warn{color:var(--warn);font-weight:600}
+
+  .chip{
+    font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;
+    background:var(--brand-soft);color:#b03a68;white-space:nowrap;
+  }
+  .chip.admin{background:#eaf3ff;color:#2563a8}
+  .chip.own{background:#eafaf1;color:#1f7a54}
+  .chip.danger{background:#fdeceb;color:#b4382f}
+
+  /* ---------- 聊天区 ---------- */
+  .chat{
+    flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:12px;
+    scroll-behavior:smooth;
+  }
+  .chat::-webkit-scrollbar{width:5px}
+  .chat::-webkit-scrollbar-thumb{background:#dcd6e4;border-radius:3px}
+
+  .row{display:flex;gap:8px;align-items:flex-start;animation:in .22s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .row.me{flex-direction:row-reverse}
+  .avatar{
+    width:28px;height:28px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+    font-size:14px;background:var(--brand-soft);
+  }
+  .row.me .avatar{background:#e9e6f3}
+  .bubble{
+    max-width:255px;padding:10px 13px;border-radius:14px;background:#f4f2f7;
+    border-top-left-radius:4px;white-space:pre-wrap;word-break:break-word;
+  }
+  .row.me .bubble{
+    background:linear-gradient(135deg,#f06a9c,#e5588f);color:#fff;
+    border-top-left-radius:14px;border-top-right-radius:4px;
+  }
+  .bubble .src{
+    display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:11px;
+    padding:3px 8px;border-radius:999px;background:#fff;color:var(--sub);
+    border:1px solid var(--line);
+  }
+  .bubble .src b{color:#b03a68;font-weight:600}
+
+  .typing{display:flex;gap:4px;padding:4px 2px}
+  .typing i{
+    width:6px;height:6px;border-radius:50%;background:#b8b1c6;
+    animation:blink 1.1s infinite;
+  }
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  /* ---------- 快捷问题 ---------- */
+  .quick{
+    flex:0 0 auto;display:flex;gap:7px;padding:6px 14px 8px;overflow-x:auto;
+  }
+  .quick::-webkit-scrollbar{display:none}
+  .quick button{
+    flex:0 0 auto;font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;
+    border:1px solid #e3ddea;background:#fff;color:#4a4360;cursor:pointer;
+    transition:.15s;
+  }
+  .quick button:hover{border-color:#e5588f;color:#b03a68}
+  .quick button:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ---------- 输入区 ---------- */
+  .composer{
+    flex:0 0 auto;padding:8px 12px 10px;border-top:1px solid var(--line);
+    display:flex;gap:8px;align-items:flex-end;background:#fff;
+  }
+  .composer textarea{
+    flex:1;resize:none;height:40px;max-height:92px;padding:9px 12px;font:inherit;
+    border:1px solid #e3ddea;border-radius:20px;outline:none;background:#faf9fc;
+  }
+  .composer textarea:focus{border-color:#e5588f;background:#fff}
+  .composer textarea:disabled{background:#f3f1f6;color:#a39cb2}
+  .send{
+    width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;flex:0 0 auto;
+    background:linear-gradient(135deg,#f06a9c,#e5588f);color:#fff;font-size:16px;
+    display:grid;place-items:center;transition:.15s;
+  }
+  .send:disabled{background:#e6e2ec;color:#b7b0c4;cursor:not-allowed}
+
+  /* ---------- 额度用尽横幅 ---------- */
+  .paywall{
+    margin:0 14px 8px;padding:11px 12px;border-radius:12px;background:#fff7ec;
+    border:1px solid #f5e0bd;display:none;gap:10px;align-items:center;
+  }
+  .paywall.show{display:flex}
+  .paywall .txt{flex:1;font-size:12.5px;color:#8a5a12;line-height:1.5}
+  .paywall button{
+    font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:9px;border:0;
+    background:#d9880f;color:#fff;cursor:pointer;white-space:nowrap;
+  }
+
+  /* ---------- 底部导航 ---------- */
+  .tabbar{
+    flex:0 0 auto;height:56px;border-top:1px solid var(--line);display:flex;
+    align-items:center;justify-content:space-around;padding-bottom:2px;background:#fff;
+  }
+  .tab{
+    display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;
+    color:#9a94a8;cursor:pointer;padding:4px 14px;border-radius:10px;transition:.15s;
+  }
+  .tab span{font-size:19px;line-height:1}
+  .tab.on{color:var(--brand);font-weight:700}
+  .tab:not(.on):hover{color:#6b6580}
+
+  /* ---------- 弹层 ---------- */
+  .mask{
+    position:absolute;inset:0;background:rgba(28,20,40,.42);display:none;
+    align-items:flex-end;z-index:40;backdrop-filter:blur(2px);
+  }
+  .mask.show{display:flex}
+  .sheet{
+    width:100%;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px 22px;
+    animation:up .24s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h2{font-size:16px;margin:0 0 4px}
+  .sheet p.desc{font-size:12.5px;color:var(--sub);margin:0 0 14px}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px}
+  .field input,.field select{
+    width:100%;padding:10px 12px;font:inherit;border:1px solid #e3ddea;border-radius:10px;
+    outline:none;background:#faf9fc;
+  }
+  .field input:focus,.field select:focus{border-color:#e5588f;background:#fff}
+  .sheet .actions{display:flex;gap:9px;margin-top:14px}
+  .btn{
+    flex:1;padding:11px;border-radius:11px;border:0;font:inherit;font-weight:600;cursor:pointer;
+  }
+  .btn.primary{background:linear-gradient(135deg,#f06a9c,#e5588f);color:#fff}
+  .btn.ghost{background:#f3f1f6;color:#4a4360}
+
+  /* ---------- 右侧说明 ---------- */
+  .notes{width:330px;max-width:100%;font-size:13.5px;color:#423c55}
+  .notes h2{font-size:15px;margin:0 0 10px;letter-spacing:.3px}
+  .notes .card{
+    background:rgba(255,255,255,.85);border:1px solid #e7e2ee;border-radius:14px;
+    padding:14px 15px;margin-bottom:12px;backdrop-filter:blur(6px);
+  }
+  .notes ol,.notes ul{margin:6px 0 0 18px;padding:0}
+  .notes li{margin:4px 0}
+  .notes code{
+    background:#f1eef6;padding:1px 5px;border-radius:5px;font-size:12px;
+    font-family:ui-monospace,Consolas,monospace;
+  }
+  .toggle{
+    display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);
+    margin-top:8px;user-select:none;
+  }
+  .toggle input{accent-color:#e5588f}
+  .legend{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="statusbar"><span id="clock">23:58</span><span>▮▮▮ ⌁ 100%</span></div>
+
+  <div class="appbar">
+    <h1>聊天</h1>
+    <div class="spacer"></div>
+    <div id="quotaChip" class="chip">剩余 5 / 5 次</div>
+    <button class="gear" title="设置" onclick="openSettings()">⚙</button>
+  </div>
+
+  <div id="chat" class="chat"></div>
+
+  <div class="paywall" id="paywall">
+    <div class="txt"><b>本月额度已用完</b><br>到设置里配置自己的 API Key 可继续提问</div>
+    <button onclick="openSettings()">去设置</button>
+  </div>
+
+  <div class="quick" id="quick">
+    <button data-q="我上次月经什么时候来的？">上次经期</button>
+    <button data-q="这个月运动了多少？">本月运动</button>
+    <button data-q="下次经期大概什么时候？">经期预测</button>
+    <button data-q="上次打麻将是什么时候？">打麻将</button>
+    <button data-q="昨天拍了什么照片？">照片</button>
+  </div>
+
+  <div class="composer">
+    <textarea id="input" placeholder="问点什么…" rows="1"></textarea>
+    <button class="send" id="send" onclick="send()">↑</button>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><span>📅</span>记录</div>
+    <div class="tab"><span>📊</span>洞察</div>
+    <div class="tab on"><span>💬</span>聊天</div>
+    <div class="tab" onclick="openSettings()"><span>👤</span>我的</div>
+  </div>
+
+  <!-- 设置页 -->
+  <div class="page" id="settingsPage">
+    <div class="pagebar">
+      <button class="back" onclick="closeSettings()">‹</button>
+      <h1>我的</h1>
+    </div>
+    <div class="pagebody">
+
+      <div class="group">
+        <div class="group-title">周期参数</div>
+        <div class="cell" onclick="tip('跳转到「周期与经期」编辑页')">
+          <div>
+            <div class="cell-t">周期参数</div>
+            <div class="cell-s">平均周期、经期天数、上次经期</div>
+          </div>
+          <div class="cell-v" id="setCycle">29 天 / 6 天 ›</div>
+        </div>
+        <div class="cell" onclick="tip('跳转到「提醒」编辑页')">
+          <div>
+            <div class="cell-t">提醒设置</div>
+            <div class="cell-s">提前天数、提醒时间、夜间静默</div>
+          </div>
+          <div class="cell-v" id="setRemind">提前 2 天 · 21:00 ›</div>
+        </div>
+        <div class="cell" onclick="tip('跳转到「我的运动」编辑页')">
+          <div>
+            <div class="cell-t">我的运动</div>
+            <div class="cell-s">记录页展示哪些运动</div>
+          </div>
+          <div class="cell-v" id="setSports">5 项 ›</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">AI 聊天</div>
+        <div class="cell" onclick="openKeySheet()">
+          <div>
+            <div class="cell-t">剩余额度</div>
+            <div class="cell-s">每月 5 次，按自然月重置</div>
+          </div>
+          <div class="cell-v" id="setQuota">5 / 5</div>
+        </div>
+        <div class="cell" onclick="openKeySheet()">
+          <div>
+            <div class="cell-t">自己的 API Key</div>
+            <div class="cell-s">超出免费额度后使用，加密存储</div>
+          </div>
+          <div class="cell-v" id="setKey">未配置 ›</div>
+        </div>
+        <div class="cell" onclick="clearChat()">
+          <div>
+            <div class="cell-t">清空聊天记录</div>
+            <div class="cell-s">只清空本机展示，不影响数据</div>
+          </div>
+          <div class="cell-v">›</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">账号</div>
+        <div class="cell">
+          <div>
+            <div class="cell-t">账户类型</div>
+            <div class="cell-s">由服务端按 openid 判定，用户不可切换</div>
+          </div>
+          <div class="cell-v" id="setRole">普通账户</div>
+        </div>
+      </div>
+
+      <div class="legend" style="padding:0 6px">
+        演示提示：周期参数 / 提醒设置 / 我的运动 三项就是现有的「我的」页卡片（跳 `pages/setup/index?section=`），本轮只在同一页新增「AI 聊天」卡片。
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置自己的 Key -->
+  <div class="mask" id="mask" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <h2>配置自己的 API Key</h2>
+      <p class="desc">超出免费额度后，用你自己的 Key 继续提问。Key 加密存储，仅用于本次服务调用。</p>
+      <div class="field">
+        <label>服务商</label>
+        <select id="provider">
+          <option value="deepseek">DeepSeek（deepseek-chat）</option>
+          <option value="kimi">Kimi（kimi-for-coding）</option>
+          <option value="glm">GLM（glm-4.6）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input id="keyInput" type="password" placeholder="sk-...">
+      </div>
+      <div class="actions">
+        <button class="btn ghost" onclick="closeSheet()">取消</button>
+        <button class="btn primary" onclick="saveKey()">保存并继续</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>这个 Demo 演示什么</h2>
+
+  <div class="card">
+    <b>1. 账户类型只有一种展示</b>
+    <p style="margin:6px 0 0;color:#6b6580;font-size:12.5px">
+      页面只显示「普通账户」或「管理员」，由服务端下发，<b>没有切换入口</b>。<br>
+      本 demo 展示的是「普通账户」；把 <code>state.accountType</code> 改成 <code>'admin'</code> 即可看到管理员标签。
+    </p>
+    <div class="legend">
+      普通账户：每月 5 次，用完提示去「我的」配置自己的 Key<br>
+      管理员：标签变为「管理员」，不限额、可用公众号数据
+    </div>
+  </div>
+
+  <div class="card">
+    <b>2. 设置页在哪</b>
+    <p style="margin:6px 0 0;color:#6b6580;font-size:12.5px">
+      聊天页右上角 <b>⚙</b>，或底部「我的」进入设置。<br>
+      里面有：剩余额度、自己的 API Key、清空聊天记录、身份显示。
+    </p>
+  </div>
+
+  <div class="card">
+    <b>2. 能回答什么</b>
+    <ul>
+      <li>「上次经期」→ 查 <code>records</code>，带来源</li>
+      <li>「本月运动」→ 汇总统计</li>
+      <li>「经期预测」→ 按周期推算</li>
+      <li>「上次打麻将」「昨天拍了什么照片」→ 需要公众号/相册数据</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <b>3. 关键差异：数据边界</b>
+    <p style="margin:6px 0 0;color:#6b6580;font-size:12.5px">
+      管理员有公众号集成，问「打麻将」能回答；<br>
+      普通用户没有这份数据，模型只能回「无法提供」。
+    </p>
+  </div>
+
+  <div class="card">
+    <b>4. 额度用尽后</b>
+    <p style="margin:6px 0 0;color:#6b6580;font-size:12.5px">
+      输入框禁用 + 提示条 + 一键配置自己的 Key。配置后恢复输入，顶部标签变「自带 Key」。
+    </p>
+  </div>
+</div>
+
+<script>
+// ---------- 状态 ----------
+const state = {
+  accountType: 'normal', // normal | admin（服务端下发，不可切换）
+  quota: 5,              // 普通账户每月额度（自然月重置）
+  limit: 5,
+  ownKey: false,         // 是否已配自己的 Key
+  busy: false,
+};
+
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('input');
+const sendEl = document.getElementById('send');
+const quotaChip = document.getElementById('quotaChip');
+const paywall = document.getElementById('paywall');
+const quickEl = document.getElementById('quick');
+
+// ---------- 渲染 ----------
+function addBubble(text, who, source) {
+  const row = document.createElement('div');
+  row.className = 'row' + (who === 'me' ? ' me' : '');
+  const av = document.createElement('div');
+  av.className = 'avatar';
+  av.textContent = who === 'me' ? '🙋' : '🌸';
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.textContent = text;
+  if (source) {
+    const s = document.createElement('div');
+    s.className = 'src';
+    s.innerHTML = '来源 · <b>' + source + '</b>';
+    b.appendChild(s);
+  }
+  row.appendChild(av);
+  row.appendChild(b);
+  chatEl.appendChild(row);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return row;
+}
+
+function addTyping() {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.id = 'typingRow';
+  row.innerHTML = '<div class="avatar">🌸</div><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div>';
+  chatEl.appendChild(row);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingRow');
+  if (t) t.remove();
+}
+
+function updateChrome() {
+  // 额度标签
+  quotaChip.className = 'chip';
+  if (state.accountType === 'admin') {
+    quotaChip.textContent = '管理员 · 不限额度';
+    quotaChip.classList.add('admin');
+  } else if (state.ownKey) {
+    quotaChip.textContent = '自带 Key · 不计额度';
+    quotaChip.classList.add('own');
+  } else {
+    quotaChip.textContent = '剩余 ' + state.quota + ' / ' + state.limit + ' 次';
+    if (state.quota <= 0) quotaChip.classList.add('danger');
+  }
+
+  // 设置页同步
+  const setQuota = document.getElementById('setQuota');
+  const setKey = document.getElementById('setKey');
+  const setRole = document.getElementById('setRole');
+  if (setQuota) {
+    setQuota.textContent = state.accountType === 'admin' ? '不限额度'
+      : state.ownKey ? '不计额度'
+      : state.quota + ' / ' + state.limit;
+    setQuota.className = 'cell-v' + (state.quota <= 0 && state.accountType === 'normal' && !state.ownKey ? ' warn' : '');
+  }
+  if (setKey) {
+    setKey.textContent = state.ownKey ? '已配置 ›' : '未配置 ›';
+    setKey.className = 'cell-v' + (state.ownKey ? ' ok' : '');
+  }
+  if (setRole) {
+    setRole.textContent = state.accountType === 'admin' ? '管理员' : '普通账户';
+    setRole.className = 'cell-v' + (state.accountType === 'admin' ? ' ok' : '');
+  }
+
+  // 输入可用性
+  const blocked = state.accountType === 'normal' && !state.ownKey && state.quota <= 0;
+  paywall.classList.toggle('show', blocked);
+  inputEl.disabled = blocked || state.busy;
+  sendEl.disabled = blocked || state.busy;
+  quickEl.querySelectorAll('button').forEach(b => b.disabled = blocked || state.busy);
+  inputEl.placeholder = blocked ? '额度已用完，请到设置配置 Key' : '问点什么…';
+}
+
+// ---------- 回答逻辑（演示用关键词路由） ----------
+function answerFor(q) {
+  const t = q.toLowerCase();
+  const isAdmin = state.accountType === 'admin';
+
+  if (t.includes('麻将')) {
+    return isAdmin
+      ? { text: '你上一次提到打麻将是在 2026-11-12 的文章里：「周三晚上和老张他们打了两圈」。', source: '公众号文章 · 2026-11-12' }
+      : { text: '你的记录里没有相关信息，我无法回答这个问题。', source: null };
+  }
+  if (t.includes('照片') || t.includes('图片')) {
+    return isAdmin
+      ? { text: '2026-11-29 的文章里有一张徒步照片，配文「十公里，腿废了」。', source: '公众号文章 · 2026-11-29' }
+      : { text: '你的数据里没有相册或文章记录，我无法提供这类信息。', source: null };
+  }
+  if (t.includes('上次') || t.includes('月经') || t.includes('经期')) {
+    return { text: '你最近一次经期从 2026-11-17 开始，持续到 11-20，共 4 天。', source: '记录 · 2026-11-17' };
+  }
+  if (t.includes('运动') || t.includes('跑')) {
+    return { text: '本月你记录了 6 次运动，共 300 分钟。最近一次是 11-29 的徒步 10 公里。', source: '记录 · 2026-11' };
+  }
+  if (t.includes('预测') || t.includes('下次')) {
+    return { text: '按平均 29 天周期推算，下次经期大约在 2026-12-16，提醒会在 12-14 发出。', source: '设置 · 平均周期 29 天' };
+  }
+  return { text: '我可以帮你查自己的经期记录、运动情况，也能回答一般问题。（这条是演示回复）', source: null };
+}
+
+// ---------- 动作 ----------
+function send(text) {
+  if (state.busy) return;
+  const q = (text !== undefined ? text : inputEl.value).trim();
+  if (!q) return;
+
+  // 扣额度
+  if (state.accountType === 'normal' && !state.ownKey) {
+    if (state.quota <= 0) { updateChrome(); return; }
+    state.quota -= 1;
+  }
+
+  if (text === undefined) inputEl.value = '';
+  addBubble(q, 'me');
+  state.busy = true;
+  updateChrome();
+  addTyping();
+
+  const ans = answerFor(q);
+  setTimeout(() => {
+    removeTyping();
+    addBubble(ans.text, 'bot', ans.source);
+    state.busy = false;
+    updateChrome();
+  }, 700 + Math.random() * 500);
+}
+
+function openKeySheet() { document.getElementById('mask').classList.add('show'); }
+function closeSheet() { document.getElementById('mask').classList.remove('show'); }
+
+function openSettings() { document.getElementById('settingsPage').classList.add('show'); }
+function closeSettings() { document.getElementById('settingsPage').classList.remove('show'); }
+
+function clearChat() {
+  chatEl.innerHTML = '';
+  addBubble('聊天记录已清空。想了解什么？', 'bot');
+  closeSettings();
+}
+
+function tip(msg) {
+  alert(msg + '\n\n（演示：真实实现里会跳到现有设置编辑页）');
+}
+
+function saveKey() {
+  const key = document.getElementById('keyInput').value.trim();
+  if (key.length < 8) { alert('请输入有效的 API Key'); return; }
+  state.ownKey = true;
+  closeSheet();
+  closeSettings();
+  updateChrome();
+  addBubble('已保存你的 API Key，之后的提问走你自己的额度。', 'bot');
+}
+
+// ---------- 事件 ----------
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(92, inputEl.scrollHeight) + 'px';
+});
+quickEl.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  send(b.dataset.q);
+});
+
+// ---------- 初始内容 ----------
+addBubble('想了解什么？可以问我最近一次经期、本月运动，也可以问一般问题。', 'bot');
+updateChrome();
+
+setInterval(() => {
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}, 1000);
+</script>
+</body>
+</html>
