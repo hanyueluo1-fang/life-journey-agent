@@ -66,7 +66,8 @@ $env:API_PORT='8099'; .venv\Scripts\python.exe -X utf8 -m app.api.main
 | `app/tools/` | 工具定义（period / exercise / articles / events） |
 | `app/adapters/` | MySQL 池、各 repo、文章/事件存储 |
 | `miniprogram/` | 微信小程序（开发者工具直接打开此目录） |
-| `scripts/` | `agent_eval.py` 评测入口、`build_test_report.py` 报告生成、`smoke_*.py` 人工验证 |
+| `scripts/` | `agent_eval.py` 评测入口、`build_test_report.py` 报告生成、`smoke_*.py` 人工验证、`link-skills.*` 为各 harness 建 skill 链接 |
+| `skills/` | Agent skill 权威目录（如 `agent-eval/`）；`.dsh/.claude/.agents/skills` 均为指向它的链接 |
 | `sql/` | 建表与迁移脚本 |
 | `tests/` | pytest，按领域分目录：`api/` `agent/` `adapters/` `articles/` `tools/` `core/`；`agent_eval/` 是评测题库与 harness；`docs/` 是测试文档 |
 

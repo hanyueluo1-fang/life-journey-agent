@@ -18,6 +18,7 @@
   - [2.5 API 接口](#25-api-接口)
   - [2.6 环境变量](#26-环境变量)
   - [2.7 项目结构](#27-项目结构)
+  - [2.8 备份与监控](#28-备份与监控)
 - [三、测试与评测](#三测试与评测)
   - [3.1 三个测试模块](#31-三个测试模块)
   - [3.2 测试与评测图表](#32-测试与评测图表)
@@ -52,6 +53,13 @@
 
 ### 2.1 系统架构
 
+![系统架构](architecture-life-agent.png)
+
+> 三条主链路：① 在线录入数据；② 在线查询时间；③ 离线写入文档（文章/事件）。右侧 MySQL 为同一实例，贯穿在线记录、聊天额度和离线文档。
+
+<details>
+<summary>文字版架构（便于纯文本阅读）</summary>
+
 ```text
 微信小程序
     │  HTTPS + Bearer Token
@@ -71,6 +79,8 @@ MySQL 8 ◄───────────────────────
     │ 文章同步管道
 DataXAPI
 ```
+
+</details>
 
 身份只从访问令牌解析，请求体里的 `openid`、`role`、`accountType` 等字段一律忽略。工具只读个人历史数据，写入路径由明确的记录接口承担。
 
@@ -241,12 +251,39 @@ curl -X POST http://127.0.0.1:8099/chat \
 | `app/tools/` | 工具定义与执行：经期、运动、文章、事件、注册表 |
 | `app/adapters/` | MySQL 池、记录 / 聊天 / 管理仓储、文章 / 事件存储、DataXAPI |
 | `miniprogram/` | 微信小程序前端、云函数残留与 Node 测试 |
-| `scripts/` | Agent 评测、测试报告生成、数据导出与人工冒烟脚本 |
+| `scripts/` | Agent 评测、测试报告生成、数据导出与人工冒烟脚本；`link-skills.*` 为各 harness 建 skill 链接 |
+| `skills/` | Agent skill 权威目录（如 `agent-eval/`）；`.dsh/.claude/.agents/skills` 均为指向它的链接 |
 | `sql/` | 建表与迁移脚本 |
 | `tests/` | pytest，按 `api/`、`agent/`、`adapters/`、`articles/`、`tools/`、`core/` 分域 |
 | `tests/agent_eval/` | 22 题评测题库、校验器与 harness |
 | `tests/docs/` | 分层策略、链路测试、效果评估、评测明细、报告规范与 HTML 报告 |
 | `deploy/` | systemd、文章同步与服务器部署运维材料 |
+
+### 2.8 备份与监控
+
+| 项 | 现状 |
+|---|---|
+| 数据冷备 | CloudBase 全量导出到 `data/yima_records.sqlite3`；`scripts/export_yima_records.py` 可重复导出，`scripts/import_yima_records.py` 幂等导入 MySQL |
+| MySQL | 部署文档提供 `mysqldump` 命令；**目前是手工执行，定时备份尚未落地** |
+| 代码与配置 | 服务器无 git，`tar` 整目录上传；覆盖前 `cp -r app ~/backup-$(date +%F)-app` 留旧版；`.env` 不进包、权限 `600` |
+| 健康检查 | `GET /health` 返回 `{"service":"life-agent-api","mysql":true/false}`；连接池借出时 `ping(reconnect=True)` |
+| 日志 | 应用请求日志（方法/路径/状态/耗时）→ systemd journal；Nginx access/error log；微信登录只记 `errcode`，不记 code/secret |
+| 质量观测 | 离线五关评测（工具/参数/事实/干净/稳定）+ `repeat 3` + R1–R11 归档 + `tests/docs/test-report.html` |
+| 当前边界 | 无定时备份、无恢复演练、无告警、无线上采样/漂移监控；详见 [backup-monitoring.md](backup-monitoring.md) |
+
+常用命令：
+
+```bash
+# MySQL 备份（建议加 --single-transaction 拿一致性快照）
+mysqldump --single-transaction --routines --triggers \
+  -u life_agent -p life_agent | gzip > ~/backup_$(date +%F).sql.gz
+
+# 健康检查
+curl -fsS http://127.0.0.1:8000/health
+
+# 应用日志
+sudo journalctl -u life-agent -n 100 --no-pager
+```
 
 ## 三、测试与评测
 
